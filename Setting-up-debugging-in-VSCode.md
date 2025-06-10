@@ -35,3 +35,57 @@ python3 -c 'import debugpy' && echo "success"
 > If you are debugging the Salt Bundle, you can use `pip` directly from the bundle.
 > For example, `/usr/lib/venv-salt-minion/bin/pip install debugpy`.
 > After that, you can verify the debugpy import by executing `/usr/lib/venv-salt-minion/bin/python3 -c 'import debugpy' && echo "success"`.
+
+# Configuring VSCode
+
+Before you connect to the remote Python code, you must configure path mapping in VSCode.
+This means that VSCode must know that, for example, when you clone the `uyuni` repository and open the `python` directory in VSCode, i.e. `cd uyuni && code python/`, then the contents of `${workspaceFolder}/spacewalk` (which corresponds to the [spacewalk](https://github.com/uyuni-project/uyuni/tree/master/python/spacewalk) directory) exists in the remote server in `/usr/lib/python3.6/site-packages/spacewalk`.
+
+Note that:
+- Without correct path mapping, VSCode will not be able to pause remote script execution.
+- The local and remote file contents must be identical. Otherwise, VSCode might not be able to pause remote script execution, or it will show different lines from the lines that are actually executed remotely.
+
+To configure the path mapping in VSCode, open the `python` directory in VSCode. Note that if you open the whole Uyuni project in VSCode, you'll have to adapt the path mapping:
+
+```
+git clone https://github.com/uyuni-project/uyuni.git
+cd uyuni
+code python/
+```
+
+Then, press `ctrl+shift+d`, click **create a launch.json file** -> **python debugger** -> **remote attach**.
+Enter the hostname or IP address of the host machine that runs the server container, and select port **5556**.
+
+In the `launch.json` file, add `"justMyCode": false,`. Failure to do so will prevent VSCode from pausing the remote execution.
+
+Then, add the path mapping of files you want to debug. For example, consider want to debug the `reposync.py` file.
+
+In the container, this file exists in the `/usr/lib/python3.6/site-packages/spacewalk/satellite_tools/reposync.py` location. This reveals that we need to map the remote `/usr/lib/python3.6/site-packages/spacewalk` directory to the local `${workspaceFolder}/spacewalk` directory.
+
+The full JSON file might look as such:
+
+```json
+{
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "Python Debugger: Remote Attach",
+            "type": "debugpy",
+            "request": "attach",
+            "connect": {
+                "host": "192.127.5.5",
+                "port": 5556
+            },
+            "justMyCode": false,
+            "pathMappings": [
+                {
+                    "localRoot": "${workspaceFolder}/spacewalk",
+                    "remoteRoot": "/usr/lib/python3.6/site-packages/spacewalk"
+                }
+            ]
+        }
+    ]
+}
+```
+
