@@ -54,7 +54,7 @@ code python/
 ```
 
 Then, press `ctrl+shift+d`, click **create a launch.json file** -> **python debugger** -> **remote attach**.
-Enter the hostname or IP address of the host machine that runs the server container, and select port **5556**.
+Enter the hostname or IP address of the host machine that runs the server container, and select port **5678**.
 
 In the `launch.json` file, add `"justMyCode": false,`. Failure to do so will prevent VSCode from pausing the remote execution.
 
@@ -75,7 +75,7 @@ The full JSON file might look as such:
             "request": "attach",
             "connect": {
                 "host": "192.127.5.5",
-                "port": 5556
+                "port": 5678
             },
             "justMyCode": false,
             "pathMappings": [
@@ -97,7 +97,7 @@ Then, add the following lines into the script:
 
 ```python
 import debugpy
-debugpy.listen(("0.0.0.0", 5556))
+debugpy.listen(("0.0.0.0", 5678))
 debugpy.wait_for_client()
 import base64
 import configparser
@@ -115,3 +115,12 @@ Finally, add a debug point in VSCode where you want the execution to stop, for e
 
 ![image](https://github.com/user-attachments/assets/c4064ebc-42e3-4da1-bb03-6f912a0f5d0e)
 
+# Script execution
+
+In the case of `reposync.py`, we can execute the file by using the `spacewalk-repo-sync` command, for example:
+
+```
+/usr/bin/spacewalk-repo-sync --channel sl-micro-6.1-pool-x86_64 --type yum --non-interactive
+```
+
+Note that after executing the command, you see no output. At this point, the script has paused execution until you connect to it from your VSCode.
