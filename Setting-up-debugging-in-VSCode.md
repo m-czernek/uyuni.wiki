@@ -124,3 +124,7 @@ In the case of `reposync.py`, we can execute the file by using the `spacewalk-re
 ```
 
 Note that after executing the command, you see no output. At this point, the script has paused execution until you connect to it from your VSCode.
+
+From VSCode, press F5 to start the remote execution. If you configured everything correctly, you'll see paused execution in your VSCode:
+
+![image](https://github.com/user-attachments/assets/9f054f88-0aaf-43cc-867f-c09f047393a6)
