@@ -1,12 +1,47 @@
-To set up debugging in VSCode, we need:
+To set up debugging in VSCode:
 
-- To install `debugpy` in the Uyuni container.
-- To configure VSCode's file mapping (mapping files on local system to files on the remote system).
-- To modify the Python script we want to debug.
+- Expose debug port for the server container.
+- Install `debugpy` in the server container.
+- Configure file mapping in VSCode.
+- Modify the Python script we want to debug.
 
 > [!IMPORTANT]
 > In this document, we are modifying the Uyuni server container's ephemeral filesystem layer.
-> Reprovisioning the container undoes the modifications.
+> Reprovisioning/restarting the container undoes the modifications.
+
+# Expose Container Debug Port
+
+In this document, you'll use the port `5678` for establishing remote connections to the container. By default, the container does not expose such port. To expose said port, modify the `/etc/systemd/system/uyuni-server.service` file:
+
+```sh
+# Make file writable
+chmod +w /etc/systemd/system/uyuni-server.service
+# Open the file, e.g. in vim
+vim /etc/systemd/system/uyuni-server.service
+```
+
+Once in the file, add the `5678:5678` port:
+
+```
+...file omitted...
+        -p [::]:8002:8002 \
+        -p 5678:5678 \
+        -v var-cobbler:/var/lib/cobbler
+...file omitted...
+```
+
+Save the file, then restart the uyuni server:
+
+```sh
+systemctl daemon-reload
+systemctl restart uyuni-server.service
+```
+
+You can verify that the port is now exposed:
+
+```sh
+podman ps | grep 5678
+```
 
 # Installing Debugpy
 
