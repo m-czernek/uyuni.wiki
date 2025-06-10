@@ -89,3 +89,29 @@ The full JSON file might look as such:
 }
 ```
 
+# Modifying the remote Python script
+
+Continuing with the assumption that we want to debug `reposync.py`, in the server container, we must modify the file, for example `vim /usr/lib/python3.6/site-packages/spacewalk/satellite_tools/reposync.py`.
+
+Then, add the following lines into the script:
+
+```python
+import debugpy
+debugpy.listen(("0.0.0.0", 5556))
+debugpy.wait_for_client()
+import base64
+import configparser
+#...rest of the file...
+```
+
+This pauses the execution until you connect your remote VSCode debugger to the local script.
+
+Because you modified the remote file, you must modify the local file (in VSCode) to be identical to the remote file. In VSCode, open `reposync.py` and add the same code on the same location. You must not add or remove any spaces before or after the added text.
+
+> [!NOTE]
+> It might be easier to copy the modified file from the Uyuni server into your local development environment.
+
+Finally, add a debug point in VSCode where you want the execution to stop, for example note the red dot on line 629:
+
+![image](https://github.com/user-attachments/assets/c4064ebc-42e3-4da1-bb03-6f912a0f5d0e)
+
